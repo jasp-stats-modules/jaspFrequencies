@@ -3,18 +3,10 @@ context("Library: Listerism")
 # This test file was auto-generated from a JASP example file.
 # The JASP file is stored in inst/examples/.
 
-libraryExamplePath <- function(filename) {
-  path <- testthat::test_path("..", "..", "inst", "examples", filename)
-  if (file.exists(path))
-    return(path)
-
-  system.file("examples", filename, package = "jaspFrequencies", mustWork = TRUE)
-}
-
 test_that("ContingencyTablesBayesian results match", {
 
   # Run the R syntax of analysis 1 of the JASP example file on the data of the file
-  jaspFile <- libraryExamplePath("Listerism.jasp")
+  jaspFile <- jaspTools::examplePath("Listerism.jasp", source = "library")
   set.seed(1)
   results <- jaspTools::runAnalysisSyntax(jaspFile = jaspFile, jaspFrequencies::ContingencyTablesBayesian(
           data = NULL,
@@ -25,15 +17,13 @@ test_that("ContingencyTablesBayesian results match", {
           counts = ~ Count,
           posteriorOddsRatioPlot = TRUE))
 
-  table <- results[["results"]][["container_Method_Outcome"]][["collection"]][["container_Method_Outcome_contTabBasBF"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list("BF<unicode><unicode> Independent multinomial", "N", 0.551237737262742,
-     24))
+  snapshotTableNode <- results[["results"]][["container_Method_Outcome"]][["collection"]][["container_Method_Outcome_contTabBasBF"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "method-outcome-cont-tab-bas-bf")
 
-  table <- results[["results"]][["container_Method_Outcome"]][["collection"]][["container_Method_Outcome_crossTabMain"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(3, 7, "Lister", 10, 5, 9, "Standard", 14, 8, 16, "Total", 24
-    ))
+  snapshotTableNode <- results[["results"]][["container_Method_Outcome"]][["collection"]][["container_Method_Outcome_crossTabMain"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "method-outcome-cross-tab-main")
 
   plotName <- results[["results"]][["oddsRatioPlots"]][["collection"]][["oddsRatioPlots_container_Method_Outcome"]][["collection"]][["oddsRatioPlots_container_Method_Outcome_plot"]][["data"]]
   testPlot <- results[["state"]][["figures"]][[plotName]][["obj"]]

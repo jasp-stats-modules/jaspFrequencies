@@ -3,18 +3,10 @@ context("Library: Emily Rosa")
 # This test file was auto-generated from a JASP example file.
 # The JASP file is stored in inst/examples/.
 
-libraryExamplePath <- function(filename) {
-  path <- testthat::test_path("..", "..", "inst", "examples", filename)
-  if (file.exists(path))
-    return(path)
-
-  system.file("examples", filename, package = "jaspFrequencies", mustWork = TRUE)
-}
-
 test_that("BinomialTestBayesian results match", {
 
   # Run the R syntax of analysis 1 of the JASP example file on the data of the file
-  jaspFile <- libraryExamplePath("Emily Rosa.jasp")
+  jaspFile <- jaspTools::examplePath("Emily Rosa.jasp", source = "library")
   set.seed(1)
   results <- jaspTools::runAnalysisSyntax(jaspFile = jaspFile, jaspFrequencies::BinomialTestBayesian(
           data = NULL,
@@ -24,11 +16,9 @@ test_that("BinomialTestBayesian results match", {
           bayesFactorType = "BF01",
           priorPosteriorPlot = TRUE))
 
-  table <- results[["results"]][["binomTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list("TRUE", 16.9549224314849, "Outcome", 70, "Correct", 0.466666666666667,
-     150, "FALSE", 4.45085509038257, "Outcome", 80, "Incorrect",
-     0.533333333333333, 150))
+  snapshotTableNode <- results[["results"]][["binomTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "binom")
 
   plotName <- results[["results"]][["inferentialPlots"]][["collection"]][["inferentialPlots_Outcome - Correct"]][["collection"]][["inferentialPlots_Outcome - Correct_OutcomeCorrectpriorposterior"]][["data"]]
   testPlot <- results[["state"]][["figures"]][[plotName]][["obj"]]

@@ -1,14 +1,5 @@
 context("Multinomial Test Bayesian")
 
-memoryOfLifeStressesPath <- function() {
-  filename <- "Memory of Life Stresses.csv"
-  path <- testthat::test_path("..", "..", "inst", "examples", filename)
-  if (file.exists(path))
-    return(path)
-
-  system.file("examples", filename, package = "jaspFrequencies", mustWork = TRUE)
-}
-
 test_that("Main table results match", {
   options <- jaspTools::analysisOptions("MultinomialTestBayesian")
   options$factor          <- "contBinom"
@@ -19,10 +10,9 @@ test_that("Main table results match", {
                                    name   = c('Counts'),
                                    values = rep(1, 2)))
   results <- jaspTools::runAnalysis("MultinomialTestBayesian", "test.csv", options)
-  table <- results[["results"]][["multinomialTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                      list(0.44414455326433, "Multinomial", 2)
-  )
+  snapshotTableNode <- results[["results"]][["multinomialTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "multinomial-test-bayesian")
 })
 
 test_that("Descriptives table results match", {
@@ -73,10 +63,9 @@ test_that("Bayesian Multinomial Test table results match in short data format", 
                                    values = c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                                               1, 1)))
   set.seed(1)
-  results <- jaspTools::runAnalysis("MultinomialTestBayesian", memoryOfLifeStressesPath(), options)
-  table <- results[["results"]][["multinomialTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                      list(27.1062505863656, "Multinomial", 18))
+  results <- jaspTools::runAnalysis("MultinomialTestBayesian", jaspTools::examplePath("Memory of Life Stresses.csv", source = "library"), options)
+  table <- results[["results"]][["multinomialTable"]]
+  jaspTools::expect_snapshot_table(table, "bayesian-multinomial-test-table-results-match-in-short-data-format")
 })
 
 test_that("Descriptives table correctly shows reordered factor levels", {
@@ -96,7 +85,7 @@ test_that("Descriptives table correctly shows reordered factor levels", {
                                               "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"), name = "Counts",
                                    values = c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                                               1, 1)))
-  results <- jaspTools::runAnalysis("MultinomialTestBayesian", memoryOfLifeStressesPath(), options)
+  results <- jaspTools::runAnalysis("MultinomialTestBayesian", jaspTools::examplePath("Memory of Life Stresses.csv", source = "library"), options)
   table <- results[["results"]][["multinomialDescriptivesTable"]][["data"]]
   jaspTools::expect_equal_tables(table[1:4], list(17, 1, 15, 5, 2, 11, 7, 3, 14, 15, 4, 17))
 })
